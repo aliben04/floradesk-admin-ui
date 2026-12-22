@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS plante (
     nom VARCHAR(255) NOT NULL UNIQUE,
     prix_vente DECIMAL(10,2) NOT NULL CHECK (prix_vente > 0),
     stock INT DEFAULT 10 CHECK (stock >= 0),
+    seuil INT DEFAULT 10,
     category_id INT NOT NULL,
 
     CONSTRAINT fk_plante_category
