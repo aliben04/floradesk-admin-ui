@@ -50,7 +50,7 @@
         aria-label="Navigation principale"
       >
         <a
-          href="index.html"
+          href="index.php"
           class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-stone-600 hover:bg-[#EAF0EA]"
           ><svg
             class="w-[18px] h-[18px] shrink-0"
@@ -68,7 +68,7 @@
             <rect x="3" y="16" width="7" height="5" rx="1" /></svg
           ><span class="hidden lg:inline">Dashboard</span></a
         ><a
-          href="plantes.html"
+          href="plantes.php"
           class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-stone-600 hover:bg-[#EAF0EA]"
           ><svg
             class="w-[18px] h-[18px] shrink-0"
@@ -86,7 +86,7 @@
             <path d="M2 21c0-3 1.9-5.4 5.1-6" /></svg
           ><span class="hidden lg:inline">Plantes</span></a
         ><a
-          href="commandes.html"
+          href="commandes.php"
           aria-current="page"
           class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium bg-[#245C45] text-white shadow-sm"
           ><svg
