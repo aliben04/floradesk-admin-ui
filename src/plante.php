@@ -2,11 +2,11 @@
 require_once __DIR__ . '/../config.php';
 function getAllPlantes(PDO $pdo):array{
     $sql ="
-    SELECT p.id as id ,p.nom as nom,p.prix_vente as prix_vente,p.stock as stock ,p.seuil as seuil ,c.name_ as category 
+    SELECT p.id as id ,p.nom as nom,p.prix_vente as prix_vente,p.stock as stock ,p.seuil as seuil,p.image_ as image_ ,c.name_ as category 
     FROM plante p
     INNER JOIN categories c 
     ON c.id =p.category_id
-    ORDER by ;";
+    ORDER by p.nom;";
     $stmt = $pdo->query($sql);
 
     return $stmt->fetchAll();
@@ -26,7 +26,7 @@ function afficherLignePlante(array $p): void
     echo <<<HTML
     <tr class="$ligne">
       <td class="px-4 py-3">
-        <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#EAF0EA] text-lg" role="img" aria-label="Photo de plante">🌿</span>
+       <img src="{$p['image_']}" alt="" class="h-12 w-12 min-w-12 rounded-xl object-cover">
       </td>
       <td class="px-4 py-3 font-medium">{$p['nom']}</td>
       <td class="px-4 py-3 text-stone-600">{$p['category']}</td>

@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS plante (
     stock INT DEFAULT 10 CHECK (stock >= 0),
     seuil INT DEFAULT 10,
     category_id INT NOT NULL,
+    image_ VARCHAR(500),
 
     CONSTRAINT fk_plante_category
         FOREIGN KEY (category_id)
