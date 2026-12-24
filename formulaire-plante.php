@@ -1,3 +1,27 @@
+<?php
+  require_once  __DIR__. '/config.php';
+  require_once __DIR__. '/src/plante.php';;
+  $erreurs=[];
+  if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $data = [];
+    foreach (['nom', 'prix', 'stock', 'seuil', 'cat', 'image'] as $champ) {
+        $data[$champ] = trim($_POST[$champ] ?? '');
+    } // the loop ends here
+
+    // match the keys used by validatePlante()
+    $data['prix_vente']  = $data['prix'];
+    $data['category_id'] = $data['cat'];
+
+    $erreurs = validatePlante($pdo, $data);
+
+    if (empty($erreurs)) {
+        ajouterPlante($pdo, $data['nom'], (float) $data['prix_vente'], (int) $data['stock'],
+                      (int) $data['seuil'], (int) $data['category_id'], $data['image']);
+        header("Location: plantes.php");
+        exit;
+    }
+}
+?>
 <!doctype html>
 <html lang="fr">
   <head>
@@ -252,7 +276,8 @@
       <main class="space-y-6 p-4 sm:p-8">
         <form
           class="rounded-2xl border border-stone-200 bg-white shadow-sm max-w-3xl p-6"
-          action="#"
+          action=""
+          method="post"
         >
           <h2 class="text-lg">Informations de la plante</h2>
           <div class="mt-5 grid gap-5 sm:grid-cols-2">
@@ -262,6 +287,7 @@
                   >Nom de la plante</label
                 ><input
                   id="nom"
+                  name="nom"
                   type="text"
                   placeholder="Ex. Monstera Deliciosa"
                   class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm"
@@ -273,6 +299,7 @@
                 >Prix de vente (MAD)</label
               ><input
                 id="prix"
+                name="prix" 
                 type="text"
                 placeholder="Ex. 180"
                 class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm"
@@ -283,6 +310,7 @@
                 >Quantité en stock</label
               ><input
                 id="stock"
+                name="stock"
                 type="text"
                 placeholder="Ex. -3"
                 class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm border-red-400 bg-red-50/40 ring-1 ring-red-300"
@@ -310,6 +338,7 @@
                 >Seuil d'alerte</label
               ><input
                 id="seuil"
+                name="seuil"
                 type="text"
                 placeholder="Ex. 5"
                 class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm"
@@ -319,49 +348,38 @@
               <label for="cat" class="text-sm font-medium">Catégorie</label
               ><select
                 id="cat"
+                name="cat"
                 class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm bg-white"
               >
                 <option>Choisir une catégorie</option>
-                <option>Plantes d'intérieur</option>
-                <option>Succulentes</option>
-                <option>Aromatiques</option>
+                <option value="1">Plantes d'intérieur</option>
+                <option value="2">Succulentes</option>
+                <option value="3">Aromatiques</option>
+                <option value="4">Plante ornementale</option>
+                <option value="5">Arbre fruitier</option>
               </select>
             </div>
-            <div class="sm:col-span-2">
-              <p class="text-sm font-medium">Photo</p>
-              <div
-                class="mt-1.5 flex flex-col items-center gap-2 rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 p-8 text-center text-stone-500"
-              >
-                <svg
-                  class="w-8 h-8"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <rect x="3" y="3" width="18" height="18" rx="2" />
-                  <circle cx="9" cy="9" r="2" />
-                  <path d="m21 15-5-5L5 21" />
-                </svg>
-                <p class="text-sm">
-                  Déposez une image ou parcourez vos fichiers
-                </p>
-                <p class="text-xs">JPG ou PNG, 2 Mo maximum</p>
+              <div>
+                <label for="nom" class="text-sm font-medium"
+                  >Lien de image</label
+                ><input
+                  id="image"
+                  name="image"
+                  type="text"
+                  placeholder="Ex. https://.."
+                  class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm"
+                />
               </div>
-            </div>
           </div>
           <div
             class="mt-6 flex justify-end gap-3 border-t border-stone-200 pt-5"
           >
             <a
-              href="plantes.html"
+              href="plantes.php"
               class="rounded-xl border border-stone-200 px-4 py-2.5 text-sm font-medium"
               >Annuler</a
             ><button
-              type="button"
+              type="submit"
               class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium bg-[#245C45] text-white hover:bg-[#1d4a38]"
             >
               Enregistrer

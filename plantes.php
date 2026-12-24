@@ -254,7 +254,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <p class="text-sm text-stone-500">128 plantes référencées</p>
           <a
-            href="formulaire-plante.html"
+            href="formulaire-plante.php"
             class="inline-flex items-center gap-2 rounded-xl bg-[#245C45] px-4 py-2.5 text-sm font-medium text-white"
             ><svg
               class="w-4 h-4"

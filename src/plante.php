@@ -48,3 +48,73 @@ function afficherLignePlante(array $p): void
     </tr>
     HTML;
 }
+function getPlanteById(PDO $pdo,int $id):array{
+  $sql="SELECT * FROM plante WHERE id=$id;";
+  $stmt= $pdo->query($sql);
+  return $stmt->fetch();
+}
+function ajouterPlante(PDO $pdo,string $nom,$prix_vente,$stock,$seuil,$category_id,$image_):bool{
+  $sql = "INSERT INTO plante (nom, prix_vente, stock,seuil, category_id, image_)
+  VALUES (:nom, :prix_vente, :stock,:seuil, :category_id, :image_);";
+  $stmt = $pdo->prepare($sql);
+  return $stmt->execute([
+    ':nom' => $nom,
+    ':prix_vente' => $prix_vente,
+    ':stock' => $stock,
+    ':seuil' => $seuil,
+    ':category_id' => $category_id,
+    ':image_' => $image_,
+    ]);
+}
+function modifierPlante(PDO $pdo,int $id,string $nom,float $prix_vente,int $stock,int $seuil,int $category_id,string $image_):bool{
+  $sql = "UPDATE plante 
+          set nom = :nom,
+              prix_vente = :prix_vente,
+              stock = :stock,
+              seuil = :seuil,
+              category_id = :category_id,
+              image_ = :image_
+          WHERE id = :id
+              ";
+  $stmt = $pdo->prepare($sql);
+  return $stmt->execute([
+    ':nom' => $nom,
+    ':prix_vente' => $prix_vente,
+    ':stock' => $stock,
+    ':seuil' => $seuil,
+    ':category_id' => $category_id,
+    ':image_' => $image_,
+    ':id'=> $id
+    ]);
+}
+
+function validatePlante(PDO $pdo, array $data): array {
+    $erreurs = [];
+
+    if (trim($data['nom'] ?? '') === '') {
+        $erreurs[] = "Le nom est obligatoire.";
+    }
+
+    $prix = filter_var($data['prix_vente'] ?? '', FILTER_VALIDATE_FLOAT);
+    if ($prix === false || $prix <= 0) {
+        $erreurs[] = "Le prix doit être un nombre supérieur à 0.";
+    }
+
+    $stock = filter_var($data['stock'] ?? '', FILTER_VALIDATE_INT);
+    if ($stock === false || $stock < 0) {
+        $erreurs[] = "Le stock doit être un entier positif ou nul.";
+    }
+
+    $seuil = filter_var($data['seuil'] ?? '', FILTER_VALIDATE_INT);
+    if ($seuil === false || $seuil < 0) {
+        $erreurs[] = "Le seuil doit être un entier positif ou nul.";
+    }
+
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM categories WHERE id = :id");
+    $stmt->execute([':id' => (int) ($data['category_id'] ?? 0)]);
+    if ($stmt->fetchColumn() == 0) {
+        $erreurs[] = "La catégorie choisie n'existe pas.";
+    }
+
+    return $erreurs;
+}
