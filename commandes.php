@@ -1,3 +1,5 @@
+<?php
+require_once __DIR__. '/src/commande.php';?>
 <!doctype html>
 <html lang="fr">
   <head>
@@ -299,212 +301,26 @@
                   </th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-stone-100">
+              <?php foreach (getAllCommandes($pdo) as $c): ?>
                 <tr>
-                  <td class="px-4 py-3 font-medium text-[#245C45]">CMD-2041</td>
-                  <td class="px-4 py-3">Yassine El Amrani</td>
-                  <td class="px-4 py-3 text-stone-500">18 déc. 2026</td>
-                  <td class="px-4 py-3">6</td>
-                  <td class="px-4 py-3 font-medium">1 240 MAD</td>
+                  <td class="px-4 py-3 font-medium text-[#245C45]">CMD-<?= (int) $c['id_commande'] ?></td>
+                  <td class="px-4 py-3"><?= htmlspecialchars($c['client']) ?></td>
+                  <td class="px-4 py-3 text-stone-500"><?= date('d/m/Y', strtotime($c['date_commande'])) ?></td>
+                  <td class="px-4 py-3"><?= (int) $c['articles'] ?></td>
+                  <td class="px-4 py-3 font-medium"><?= number_format((float) $c['total'], 2, ',', ' ') ?> MAD</td>
                   <td class="px-4 py-3">
-                    <span
-                      class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700"
-                      >Livrée</span
-                    >
+                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium <?= $c['statut'] === 'Livrée' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' ?>">
+                      <?= htmlspecialchars($c['statut']) ?>
+                    </span>
                   </td>
                   <td class="px-4 py-3">
-                    <a
-                      href="commande-detail.html"
-                      class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium"
-                      ><svg
-                        class="w-3.5 h-3.5"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"
-                        />
-                        <circle cx="12" cy="12" r="3" /></svg
-                      >Voir détails</a
-                    >
+                    <a href="commande-detail.php?id=<?= (int) $c['id_commande'] ?>"
+                      class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium">
+                      Voir détails
+                    </a>
                   </td>
                 </tr>
-                <tr>
-                  <td class="px-4 py-3 font-medium text-[#245C45]">CMD-2040</td>
-                  <td class="px-4 py-3">Salma Benjelloun</td>
-                  <td class="px-4 py-3 text-stone-500">17 déc. 2026</td>
-                  <td class="px-4 py-3">4</td>
-                  <td class="px-4 py-3 font-medium">860 MAD</td>
-                  <td class="px-4 py-3">
-                    <span
-                      class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-amber-50 text-amber-700"
-                      >En attente</span
-                    >
-                  </td>
-                  <td class="px-4 py-3">
-                    <a
-                      href="commande-detail.html"
-                      class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium"
-                      ><svg
-                        class="w-3.5 h-3.5"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"
-                        />
-                        <circle cx="12" cy="12" r="3" /></svg
-                      >Voir détails</a
-                    >
-                  </td>
-                </tr>
-                <tr>
-                  <td class="px-4 py-3 font-medium text-[#245C45]">CMD-2039</td>
-                  <td class="px-4 py-3">Omar Tazi</td>
-                  <td class="px-4 py-3 text-stone-500">15 déc. 2026</td>
-                  <td class="px-4 py-3">3</td>
-                  <td class="px-4 py-3 font-medium">415 MAD</td>
-                  <td class="px-4 py-3">
-                    <span
-                      class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700"
-                      >Livrée</span
-                    >
-                  </td>
-                  <td class="px-4 py-3">
-                    <a
-                      href="commande-detail.html"
-                      class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium"
-                      ><svg
-                        class="w-3.5 h-3.5"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"
-                        />
-                        <circle cx="12" cy="12" r="3" /></svg
-                      >Voir détails</a
-                    >
-                  </td>
-                </tr>
-                <tr>
-                  <td class="px-4 py-3 font-medium text-[#245C45]">CMD-2038</td>
-                  <td class="px-4 py-3">Khadija Alaoui</td>
-                  <td class="px-4 py-3 text-stone-500">14 déc. 2026</td>
-                  <td class="px-4 py-3">9</td>
-                  <td class="px-4 py-3 font-medium">1 980 MAD</td>
-                  <td class="px-4 py-3">
-                    <span
-                      class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-red-50 text-red-700"
-                      >Annulée</span
-                    >
-                  </td>
-                  <td class="px-4 py-3">
-                    <a
-                      href="commande-detail.html"
-                      class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium"
-                      ><svg
-                        class="w-3.5 h-3.5"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"
-                        />
-                        <circle cx="12" cy="12" r="3" /></svg
-                      >Voir détails</a
-                    >
-                  </td>
-                </tr>
-                <tr>
-                  <td class="px-4 py-3 font-medium text-[#245C45]">CMD-2037</td>
-                  <td class="px-4 py-3">Mehdi Chraibi</td>
-                  <td class="px-4 py-3 text-stone-500">12 déc. 2026</td>
-                  <td class="px-4 py-3">5</td>
-                  <td class="px-4 py-3 font-medium">730 MAD</td>
-                  <td class="px-4 py-3">
-                    <span
-                      class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700"
-                      >Livrée</span
-                    >
-                  </td>
-                  <td class="px-4 py-3">
-                    <a
-                      href="commande-detail.html"
-                      class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium"
-                      ><svg
-                        class="w-3.5 h-3.5"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"
-                        />
-                        <circle cx="12" cy="12" r="3" /></svg
-                      >Voir détails</a
-                    >
-                  </td>
-                </tr>
-                <tr>
-                  <td class="px-4 py-3 font-medium text-[#245C45]">CMD-2036</td>
-                  <td class="px-4 py-3">Imane Berrada</td>
-                  <td class="px-4 py-3 text-stone-500">10 déc. 2026</td>
-                  <td class="px-4 py-3">2</td>
-                  <td class="px-4 py-3 font-medium">310 MAD</td>
-                  <td class="px-4 py-3">
-                    <span
-                      class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-amber-50 text-amber-700"
-                      >En attente</span
-                    >
-                  </td>
-                  <td class="px-4 py-3">
-                    <a
-                      href="commande-detail.html"
-                      class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium"
-                      ><svg
-                        class="w-3.5 h-3.5"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"
-                        />
-                        <circle cx="12" cy="12" r="3" /></svg
-                      >Voir détails</a
-                    >
-                  </td>
-                </tr>
-              </tbody>
+              <?php endforeach; ?>
             </table>
           </div>
         </section>
