@@ -1,6 +1,6 @@
 <?php
   require_once  __DIR__. '/config.php';
-  require_once __DIR__. '/src/plante.php';;
+  require_once __DIR__. '/src/plante.php';
   $erreurs=[];
   $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
   $plante=null;

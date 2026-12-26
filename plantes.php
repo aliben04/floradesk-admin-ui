@@ -1,3 +1,7 @@
+<?php
+                require_once __DIR__ . '/config.php';
+                require_once __DIR__ . '/src/plante.php';
+              ?>
 <!doctype html>
 <html lang="fr">
   <head>
@@ -252,7 +256,7 @@
       </header>
       <main class="space-y-6 p-4 sm:p-8">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <p class="text-sm text-stone-500">128 plantes référencées</p>
+          <p class="text-sm text-stone-500"><?=count(getAllPlantes($pdo))?> plantes référencées</p>
           <a
             href="formulaire-plante.php"
             class="inline-flex items-center gap-2 rounded-xl bg-[#245C45] px-4 py-2.5 text-sm font-medium text-white"
@@ -271,22 +275,30 @@
           >
         </div>
         <section class="rounded-2xl border border-stone-200 bg-white shadow-sm">
-          <div class="flex flex-wrap gap-3 border-b border-stone-200 p-4">
+        
+          <form method="get" class="flex flex-wrap gap-3 border-b border-stone-200 p-4">
             <input
               type="search"
+              name="search"
+              value="<?=$_GET['search'] ?? ""?>"
               placeholder="Rechercher une plante…"
               aria-label="Rechercher une plante"
               class="min-w-0 flex-1 rounded-xl border border-stone-200 px-3 py-2.5 text-sm"
-            /><select
-              aria-label="Catégorie"
+            />
+            <select
+              aria-label="Cat"
+              name="cat"
               class="rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm"
             >
-              <option>Toutes les catégories</option>
-              <option>Plantes d'intérieur</option>
-              <option>Succulentes</option>
-              <option>Aromatiques</option>
+              <option value="0">Toutes les catégories</option>
+              <?php foreach ([1 => "Plantes d'intérieur", 2 => 'Succulentes', 3 => 'Aromatiques',
+                              4 => 'Plante ornementale', 5 => 'Arbre fruitier'] as $key => $val): ?>
+                <option value="<?= $key ?>" <?= (int) ($_GET['cat'] ?? 0) === $key ? 'selected' : '' ?>>
+                  <?= htmlspecialchars($val) ?>
+                </option>
+              <?php endforeach; ?>
             </select>
-          </div>
+          </form>
           <div class="overflow-x-auto">
             <table class="w-full min-w-[640px] text-sm">
               <thead class="border-b border-stone-200 bg-stone-50/60">
@@ -340,20 +352,22 @@
                     Actions
                   </th>
                 </tr>
-              <?php
-                require_once __DIR__ . '/config.php';
-                require_once __DIR__ . '/src/plante.php';
-              ?>
+              
               </thead>
               <tbody class="divide-y divide-stone-100">
 
                 <?php
-                   foreach (getAllPlantes($pdo) as $p) afficherLignePlante($p);
+                $_plantes=getAllPlantes($pdo,$_GET['search']??"",$_GET['cat']??0);
+                if(count($_plantes)>0){
+                  foreach ($_plantes as $p) afficherLignePlante($p);
+                  }else{
+                     echo '<tr><td colspan="7" class="p-6 text-center text-sm text-stone-500">Aucune plante trouvée 🌱</td></tr>';
+                }
                 ?>
 
               </tbody>
             </table>
-          </div>
+          </div><!--
           <nav
             aria-label="Pagination"
             class="flex items-center justify-between border-t border-stone-200 p-4 text-sm"
@@ -401,7 +415,7 @@
                   <path d="m9 18 6-6-6-6" /></svg
               ></a>
             </div>
-          </nav>
+          </nav>-->
         </section>
       </main>
     </div>

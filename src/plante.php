@@ -1,15 +1,24 @@
 <?php
 require_once __DIR__ . '/../config.php';
-function getAllPlantes(PDO $pdo):array{
+function getAllPlantes(PDO $pdo ,string $namePlante="",int $category=0):array{
     $sql ="
     SELECT p.id as id ,p.nom as nom,p.prix_vente as prix_vente,p.stock as stock ,p.seuil as seuil,p.image_ as image_ ,c.name_ as category 
     FROM plante p
     INNER JOIN categories c 
     ON c.id =p.category_id
-    ORDER by p.nom;";
-    $stmt = $pdo->query($sql);
+    WHERE p.nom LIKE :nom
+    ";
 
-    return $stmt->fetchAll();
+   $params = [':nom' => "%$namePlante%"];
+   if ($category) {
+        $sql .= ' AND p.category_id = :category';
+        $params[':category'] = $category;
+    }
+     $sql .= ' ORDER BY p.nom';
+  $stmt=$pdo->prepare($sql);
+  $stmt->execute($params);
+  return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    
 }
 
 function afficherLignePlante(array $p): void
@@ -116,7 +125,7 @@ function validatePlante(PDO $pdo, array $data): array {
         $erreurs[] = "La catégorie choisie n'existe pas.";
     }
     $checkExist=$pdo->prepare("SELECT COUNT(*) FROM plante WHERE nom = :nom");
-    
+
     $checkExist->execute([":nom"=>$data["nom"]]);
     if($checkExist->fetchColumn()!==0){
       $erreurs[]="le nom est deja exist !";
