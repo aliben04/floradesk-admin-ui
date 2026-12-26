@@ -39,7 +39,7 @@ function afficherLignePlante(array $p): void
       <td class="px-4 py-3">
         <div class="flex gap-1 text-stone-500">
           <a href="formulaire-plante.php?id=$id" aria-label="Modifier" class="rounded-lg p-2 hover:bg-stone-100">✏️</a>
-          <form method="post" action="supprimer-plante.php" onsubmit="return confirm('Supprimer cette plante ?')">
+          <form method="post" action="src/supprimer-plante.php" onsubmit="return confirm('Supprimer cette plante ?')">
             <input type="hidden" name="id" value="$id">
             <button type="submit" aria-label="Supprimer" class="rounded-lg p-2 text-red-600 hover:bg-red-50">🗑️</button>
           </form>
@@ -115,6 +115,18 @@ function validatePlante(PDO $pdo, array $data): array {
     if ($stmt->fetchColumn() == 0) {
         $erreurs[] = "La catégorie choisie n'existe pas.";
     }
+    $checkExist=$pdo->prepare("SELECT COUNT(*) FROM plante WHERE nom = :nom");
+    
+    $checkExist->execute([":nom"=>$data["nom"]]);
+    if($checkExist->fetchColumn()!==0){
+      $erreurs[]="le nom est deja exist !";
+    }
 
     return $erreurs;
+}
+
+function supprimerPlante($pdo,$id):bool{
+  $sql="DELETE FROM plante WHERE id=?;";
+  $stmt=$pdo->prepare($sql);
+  return $stmt->execute([$id]);
 }

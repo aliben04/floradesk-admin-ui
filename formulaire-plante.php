@@ -8,25 +8,30 @@
     $data = [];
     foreach (['nom', 'prix', 'stock', 'seuil', 'cat', 'image'] as $champ) {
         $data[$champ] = trim($_POST[$champ] ?? '');
-    } // the loop ends here
-
-    // match the keys used by validatePlante()
+    } 
+    
     $data['prix_vente']  = $data['prix'];
     $data['category_id'] = $data['cat'];
 
     $erreurs = validatePlante($pdo, $data);
-    
-    if (empty($erreurs)) {
+    try {
+      if (empty($erreurs)) {
       if($id){
         modifierPlante($pdo,$id, $data['nom'], (float) $data['prix_vente'], (int) $data['stock'],
                         (int) $data['seuil'], (int) $data['category_id'], $data['image']);
+                        $success = 'Modifier';
       }else{
         ajouterPlante($pdo, $data['nom'], (float) $data['prix_vente'], (int) $data['stock'],
                       (int) $data['seuil'], (int) $data['category_id'], $data['image']);
+                      $success = 'Ajouter';
       }
-        header("Location: plantes.php");
+        header("Location: plantes.php?success=".$success);
         exit;
     }
+    } catch (PDOException $e) {
+      $erreurs[] = "Erreur lors de l'enregistrement. Veuillez réessayer.";
+    }
+    
 }
 if($id===false){
   http_response_code(400);
@@ -42,7 +47,6 @@ if($id !== null){
     exit('Plante introuvable');
   }
 }
-echo $plante;
 ?>
 <!doctype html>
 <html lang="fr">
@@ -55,6 +59,7 @@ echo $plante;
       href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Figtree:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.css" integrity="sha512-x9WwyMYBnlXMNQ6kQ/Lyzu1NqIhLQKL5Oq6xByfXuRj7s9CskyCbLv/1IjqzJmXwFXWr0ov6jBV7Qbc0hh9nHg==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <style>
       body {
         font-family: Figtree, system-ui, sans-serif;
@@ -309,7 +314,7 @@ echo $plante;
                   >Nom de la plante</label
                 ><input
                   id="nom"
-                  value="<?= htmlspecialchars($plante[0]['nom'] ?? '') ?>"
+                  value="<?= htmlspecialchars($plante[0]['nom']?? $_POST['nom'] ?? '') ?>"
                   name="nom"
                   type="text"
                   placeholder="Ex. Monstera Deliciosa"
@@ -323,7 +328,7 @@ echo $plante;
               ><input
                 id="prix"
                 name="prix" 
-                 value="<?= htmlspecialchars($plante[0]['prix_vente'] ?? '') ?>"
+                 value="<?= htmlspecialchars($plante[0]['prix_vente'] ?? $_POST['prix'] ?? '') ?>"
                 type="number"
                 placeholder="Ex. 180"
                 class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm"
@@ -335,28 +340,14 @@ echo $plante;
               ><input
                 id="stock"
                 name="stock"
-                value="<?= htmlspecialchars($plante[0]['stock'] ?? '') ?>"
+                value="<?= htmlspecialchars($plante[0]['stock']?? $_POST['stock'] ?? '') ?>"
                 type="number"
-                placeholder="Ex. -3"
-                class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm border-red-400 bg-red-50/40 ring-1 ring-red-300"
+                placeholder="Ex. 3"
+                class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm"
                 aria-invalid="true"
               />
-              <p class="mt-1.5 flex items-center gap-1 text-xs text-red-600">
-                <svg
-                  class="w-3.5 h-3.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"
-                  /></svg
-                >La quantité doit être un nombre positif.
-              </p>
+              
+                
             </div>
             <div>
               <label for="seuil" class="text-sm font-medium"
@@ -364,7 +355,7 @@ echo $plante;
               ><input
                 id="seuil"
                 name="seuil"
-                value="<?= htmlspecialchars($plante[0]['seuil'] ?? '') ?>"
+                value="<?= htmlspecialchars($plante[0]['seuil'] ?? $_POST['seuil'] ?? '') ?>"
                 type="number"
                 placeholder="Ex. 5"
                 class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm"
@@ -385,7 +376,7 @@ echo $plante;
                 <option>Choisir une catégorie</option>
                 <?php foreach ($categories as $category): ?>
                     <option value="<?= htmlspecialchars((string) $category['id']) ?>"
-                        <?= ($plante[0]['category_id'] ?? null) == $category['id'] ? 'selected' : '' ?>>
+                        <?= ($plante[0]['category_id']??$_POST['cat'] ?? null) == $category['id'] ? 'selected' : '' ?>>
                         <?= htmlspecialchars($category['name_']) ?>
                     </option>
                 <?php endforeach; ?>
@@ -397,12 +388,19 @@ echo $plante;
                 ><input
                   id="image"
                   name="image"
-                  value="<?= htmlspecialchars($plante[0]['image_'] ?? '') ?>"
+                  value="<?= htmlspecialchars($plante[0]['image_']??$_POST['image'] ?? '') ?>"
                   type="text"
                   placeholder="Ex. https://.."
                   class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm"
                 />
               </div>
+          </div>
+          <div>
+            <?php foreach ($erreurs as $err):?>
+            <p class="mt-1.5 flex items-center gap-1 text-xs text-red-600">
+                <i class="fa-solid fa-triangle-exclamation"></i><?=$err?>
+              </p>
+            <?php endforeach; ?>
           </div>
           <div
             class="mt-6 flex justify-end gap-3 border-t border-stone-200 pt-5"
