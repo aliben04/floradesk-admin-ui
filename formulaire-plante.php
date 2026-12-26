@@ -2,6 +2,8 @@
   require_once  __DIR__. '/config.php';
   require_once __DIR__. '/src/plante.php';;
   $erreurs=[];
+  $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+  $plante=null;
   if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $data = [];
     foreach (['nom', 'prix', 'stock', 'seuil', 'cat', 'image'] as $champ) {
@@ -13,14 +15,34 @@
     $data['category_id'] = $data['cat'];
 
     $erreurs = validatePlante($pdo, $data);
-
+    
     if (empty($erreurs)) {
+      if($id){
+        modifierPlante($pdo,$id, $data['nom'], (float) $data['prix_vente'], (int) $data['stock'],
+                        (int) $data['seuil'], (int) $data['category_id'], $data['image']);
+      }else{
         ajouterPlante($pdo, $data['nom'], (float) $data['prix_vente'], (int) $data['stock'],
                       (int) $data['seuil'], (int) $data['category_id'], $data['image']);
+      }
         header("Location: plantes.php");
         exit;
     }
 }
+if($id===false){
+  http_response_code(400);
+  exit('Identifiant invalide');
+}
+if($id !== null){
+  $sql ="SELECT * FROM plante WHERE id= ?;";
+  $stmt=$pdo->prepare($sql);
+  $stmt ->execute([$id]);
+  $plante=$stmt->fetchAll(PDO::FETCH_ASSOC);
+  if(!$plante){
+    http_response_code(400);
+    exit('Plante introuvable');
+  }
+}
+echo $plante;
 ?>
 <!doctype html>
 <html lang="fr">
@@ -287,6 +309,7 @@
                   >Nom de la plante</label
                 ><input
                   id="nom"
+                  value="<?= htmlspecialchars($plante[0]['nom'] ?? '') ?>"
                   name="nom"
                   type="text"
                   placeholder="Ex. Monstera Deliciosa"
@@ -300,7 +323,8 @@
               ><input
                 id="prix"
                 name="prix" 
-                type="text"
+                 value="<?= htmlspecialchars($plante[0]['prix_vente'] ?? '') ?>"
+                type="number"
                 placeholder="Ex. 180"
                 class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm"
               />
@@ -311,7 +335,8 @@
               ><input
                 id="stock"
                 name="stock"
-                type="text"
+                value="<?= htmlspecialchars($plante[0]['stock'] ?? '') ?>"
+                type="number"
                 placeholder="Ex. -3"
                 class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm border-red-400 bg-red-50/40 ring-1 ring-red-300"
                 aria-invalid="true"
@@ -339,24 +364,31 @@
               ><input
                 id="seuil"
                 name="seuil"
-                type="text"
+                value="<?= htmlspecialchars($plante[0]['seuil'] ?? '') ?>"
+                type="number"
                 placeholder="Ex. 5"
                 class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm"
               />
             </div>
             <div>
               <label for="cat" class="text-sm font-medium">Catégorie</label
-              ><select
+              >
+              <?php
+              $categories = $pdo->query('SELECT id, name_ FROM categories')
+                                ->fetchAll(PDO::FETCH_ASSOC);
+              ?>
+              <select
                 id="cat"
                 name="cat"
                 class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm bg-white"
               >
                 <option>Choisir une catégorie</option>
-                <option value="1">Plantes d'intérieur</option>
-                <option value="2">Succulentes</option>
-                <option value="3">Aromatiques</option>
-                <option value="4">Plante ornementale</option>
-                <option value="5">Arbre fruitier</option>
+                <?php foreach ($categories as $category): ?>
+                    <option value="<?= htmlspecialchars((string) $category['id']) ?>"
+                        <?= ($plante[0]['category_id'] ?? null) == $category['id'] ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($category['name_']) ?>
+                    </option>
+                <?php endforeach; ?>
               </select>
             </div>
               <div>
@@ -365,6 +397,7 @@
                 ><input
                   id="image"
                   name="image"
+                  value="<?= htmlspecialchars($plante[0]['image_'] ?? '') ?>"
                   type="text"
                   placeholder="Ex. https://.."
                   class="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm"
@@ -377,16 +410,18 @@
             <a
               href="plantes.php"
               class="rounded-xl border border-stone-200 px-4 py-2.5 text-sm font-medium"
-              >Annuler</a
-            ><button
+              >Annuler</a>
+              <button
               type="submit"
               class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium bg-[#245C45] text-white hover:bg-[#1d4a38]"
             >
               Enregistrer
             </button>
+            
           </div>
         </form>
       </main>
     </div>
+    <script type="module" src="/js/main.js"></script>
   </body>
 </html>
