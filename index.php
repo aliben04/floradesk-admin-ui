@@ -1,3 +1,19 @@
+<?php 
+require_once __DIR__.'/src/plante.php';
+require_once __DIR__.'/src/commande.php';
+require_once __DIR__. '/config.php';
+function alerteStock($pdo){
+  $sql="SELECT * FROM plante
+  WHERE stock <=5";
+  $stmt=$pdo->query($sql);
+  return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+$quantiteSt=$pdo->query("select sum(stock) from plante;")->fetchColumn();
+$valeurStock=$pdo->query("select sum(stock*prix_vente) from plante;")->fetchColumn();
+$chifer=$pdo->query("SELECT SUM(lc.quantite * lc.prix_unitaire) AS chiffre_affaires
+FROM ligne_commande lc
+INNER JOIN commande c ON c.id_commande = lc.id_commande WHERE c.statut = 'Livrée';")->fetchColumn();
+?>
 <!doctype html>
 <html lang="fr">
   <head>
@@ -276,8 +292,7 @@
                   /></svg
               ></span>
             </div>
-            <p class="mt-3 text-2xl font-semibold">128</p>
-            <p class="mt-1 text-xs text-emerald-700">+4 ce mois</p>
+            <p class="mt-3 text-2xl font-semibold"><?=count(getAllPlantes($pdo))?></p>
           </div>
           <div
             class="rounded-2xl border border-stone-200 bg-white shadow-sm p-5"
@@ -301,8 +316,7 @@
                   /></svg
               ></span>
             </div>
-            <p class="mt-3 text-2xl font-semibold">2 450</p>
-            <p class="mt-1 text-xs text-red-600">−2,1 % vs mois dernier</p>
+            <p class="mt-3 text-2xl font-semibold"><?=$quantiteSt?></p>
           </div>
           <div
             class="rounded-2xl border border-stone-200 bg-white shadow-sm p-5"
@@ -327,8 +341,7 @@
                   /></svg
               ></span>
             </div>
-            <p class="mt-3 text-2xl font-semibold">45 800 MAD</p>
-            <p class="mt-1 text-xs text-emerald-700">+6,3 % vs mois dernier</p>
+            <p class="mt-3 text-2xl font-semibold"><?=number_format($valeurStock,2,',',' ')?> MAD</p>
           </div>
           <div
             class="rounded-2xl border border-stone-200 bg-white shadow-sm p-5"
@@ -350,8 +363,7 @@
                   <path d="M3 3v18h18M7 14l4-4 3 3 5-6" /></svg
               ></span>
             </div>
-            <p class="mt-3 text-2xl font-semibold">32 500 MAD</p>
-            <p class="mt-1 text-xs text-emerald-700">+12,4 % vs mois dernier</p>
+            <p class="mt-3 text-2xl font-semibold"><?=number_format($chifer,2,',',' ')?> MAD</p>
           </div>
         </section>
         <section class="rounded-2xl border border-stone-200 bg-white shadow-sm">
@@ -380,6 +392,12 @@
                     scope="col"
                     class="px-4 py-3 text-left text-xs font-medium text-stone-500"
                   >
+                    image
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-4 py-3 text-left text-xs font-medium text-stone-500"
+                  >
                     Plante
                   </th>
                   <th
@@ -403,19 +421,16 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-stone-100">
+                <?php foreach (alerteStock($pdo) as $p): ?>
                 <tr>
                   <td class="px-4 py-3">
-                    <div class="flex items-center gap-3">
-                      <span
-                        class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#EAF0EA] text-lg"
-                        role="img"
-                        aria-label="Photo de plante"
-                        >🌿</span
-                      ><span class="font-medium">Monstera Deliciosa</span>
-                    </div>
+                    <img src="<?=$p['image_']?>" alt="" class="h-12 w-12 min-w-12 rounded-xl object-cover">
                   </td>
-                  <td class="px-4 py-3 font-semibold text-red-600">3</td>
-                  <td class="px-4 py-3">5</td>
+                  <td class="px-4 py-3">
+                    <?=$p["nom"]?>
+                  </td>
+                  <td class="px-4 py-3 font-semibold text-red-600"><?=$p["stock"]?></td>
+                  <td class="px-4 py-3"><?=$p["seuil"]?></td>
                   <td class="px-4 py-3">
                     <span
                       class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-red-50 text-red-700"
@@ -423,46 +438,9 @@
                     >
                   </td>
                 </tr>
-                <tr>
-                  <td class="px-4 py-3">
-                    <div class="flex items-center gap-3">
-                      <span
-                        class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#EAF0EA] text-lg"
-                        role="img"
-                        aria-label="Photo de plante"
-                        >🪴</span
-                      ><span class="font-medium">Ficus Elastica</span>
-                    </div>
-                  </td>
-                  <td class="px-4 py-3 font-semibold text-red-600">2</td>
-                  <td class="px-4 py-3">6</td>
-                  <td class="px-4 py-3">
-                    <span
-                      class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-red-50 text-red-700"
-                      >Critique</span
-                    >
-                  </td>
-                </tr>
-                <tr>
-                  <td class="px-4 py-3">
-                    <div class="flex items-center gap-3">
-                      <span
-                        class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#EAF0EA] text-lg"
-                        role="img"
-                        aria-label="Photo de plante"
-                        >🌵</span
-                      ><span class="font-medium">Aloe Vera</span>
-                    </div>
-                  </td>
-                  <td class="px-4 py-3 font-semibold text-red-600">4</td>
-                  <td class="px-4 py-3">8</td>
-                  <td class="px-4 py-3">
-                    <span
-                      class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-red-50 text-red-700"
-                      >Critique</span
-                    >
-                  </td>
-                </tr>
+                <?php endforeach; ?>
+                
+                
               </tbody>
             </table>
           </div>
@@ -472,7 +450,7 @@
             class="flex items-center justify-between border-b border-stone-200 p-5"
           >
             <h2 class="text-lg">Commandes récentes</h2>
-            <a href="commandes.html" class="text-sm font-medium text-[#245C45]"
+            <a href="commandes.php" class="text-sm font-medium text-[#245C45]"
               >Voir tout</a
             >
           </div>
@@ -512,67 +490,26 @@
                   </th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-stone-100">
+              <?php foreach (getAllCommandes($pdo,5) as $c): ?>
                 <tr>
-                  <td class="px-4 py-3 font-medium text-[#245C45]">CMD-2041</td>
-                  <td class="px-4 py-3">Yassine El Amrani</td>
-                  <td class="px-4 py-3 text-stone-500">18 déc. 2026</td>
-                  <td class="px-4 py-3 font-medium">1 240 MAD</td>
+                  <td class="px-4 py-3 font-medium text-[#245C45]">CMD-<?= (int) $c['id_commande'] ?></td>
+                  <td class="px-4 py-3"><?= htmlspecialchars($c['client']) ?></td>
+                  <td class="px-4 py-3 text-stone-500"><?= date('d/m/Y', strtotime($c['date_commande'])) ?></td>
+                  <td class="px-4 py-3"><?= (int) $c['articles'] ?></td>
+                  <td class="px-4 py-3 font-medium"><?= number_format((float) $c['total'], 2, ',', ' ') ?> MAD</td>
                   <td class="px-4 py-3">
-                    <span
-                      class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700"
-                      >Livrée</span
-                    >
+                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium <?= $c['statut'] === 'Livree' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' ?>">
+                      <?= htmlspecialchars($c['statut']) ?>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <a href="commande-detail.php?id=<?= (int) $c['id_commande'] ?>"
+                      class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium">
+                      Voir détails
+                    </a>
                   </td>
                 </tr>
-                <tr>
-                  <td class="px-4 py-3 font-medium text-[#245C45]">CMD-2040</td>
-                  <td class="px-4 py-3">Salma Benjelloun</td>
-                  <td class="px-4 py-3 text-stone-500">17 déc. 2026</td>
-                  <td class="px-4 py-3 font-medium">860 MAD</td>
-                  <td class="px-4 py-3">
-                    <span
-                      class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-amber-50 text-amber-700"
-                      >En attente</span
-                    >
-                  </td>
-                </tr>
-                <tr>
-                  <td class="px-4 py-3 font-medium text-[#245C45]">CMD-2039</td>
-                  <td class="px-4 py-3">Omar Tazi</td>
-                  <td class="px-4 py-3 text-stone-500">15 déc. 2026</td>
-                  <td class="px-4 py-3 font-medium">415 MAD</td>
-                  <td class="px-4 py-3">
-                    <span
-                      class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700"
-                      >Livrée</span
-                    >
-                  </td>
-                </tr>
-                <tr>
-                  <td class="px-4 py-3 font-medium text-[#245C45]">CMD-2038</td>
-                  <td class="px-4 py-3">Khadija Alaoui</td>
-                  <td class="px-4 py-3 text-stone-500">14 déc. 2026</td>
-                  <td class="px-4 py-3 font-medium">1 980 MAD</td>
-                  <td class="px-4 py-3">
-                    <span
-                      class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-red-50 text-red-700"
-                      >Annulée</span
-                    >
-                  </td>
-                </tr>
-                <tr>
-                  <td class="px-4 py-3 font-medium text-[#245C45]">CMD-2037</td>
-                  <td class="px-4 py-3">Mehdi Chraibi</td>
-                  <td class="px-4 py-3 text-stone-500">12 déc. 2026</td>
-                  <td class="px-4 py-3 font-medium">730 MAD</td>
-                  <td class="px-4 py-3">
-                    <span
-                      class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700"
-                      >Livrée</span
-                    >
-                  </td>
-                </tr>
+              <?php endforeach; ?>
               </tbody>
             </table>
           </div>

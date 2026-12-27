@@ -309,7 +309,7 @@ require_once __DIR__. '/src/commande.php';?>
                   <td class="px-4 py-3"><?= (int) $c['articles'] ?></td>
                   <td class="px-4 py-3 font-medium"><?= number_format((float) $c['total'], 2, ',', ' ') ?> MAD</td>
                   <td class="px-4 py-3">
-                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium <?= $c['statut'] === 'Livrée' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' ?>">
+                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium <?= $c['statut'] === 'Livree' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' ?>">
                       <?= htmlspecialchars($c['statut']) ?>
                     </span>
                   </td>
