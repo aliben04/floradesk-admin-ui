@@ -1,3 +1,13 @@
+<?php
+require_once __DIR__."/src/commande_details.php";
+require_once __DIR__. '/config.php';
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+if (!$id) {
+    die('Identifiant invalide.');
+}
+$commandes=getCommande($pdo,$id);
+$getLignes=getLignes($pdo,$id);
+?>
 <!doctype html>
 <html lang="fr">
   <head>
@@ -251,7 +261,7 @@
       </header>
       <main class="space-y-6 p-4 sm:p-8">
         <a
-          href="commandes.html"
+          href="commandes.php"
           class="inline-flex items-center gap-1.5 text-sm font-medium text-[#245C45]"
           ><svg
             class="w-4 h-4"
@@ -267,10 +277,10 @@
           >Retour aux commandes</a
         >
         <div class="flex flex-wrap items-center gap-3">
-          <h2 class="text-2xl">CMD-2041</h2>
+          <h2 class="text-2xl">CMD-<?=$id;?></h2>
           <span
-            class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700"
-            >Livrée</span
+            class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium <?= $commandes['statut'] === 'Livree' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' ?>"
+            ><?=$commandes["statut"];?></span
           >
         </div>
         <div class="grid gap-6 xl:grid-cols-3">
@@ -311,81 +321,20 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100">
+                  <?php foreach ($getLignes as $ligne): ?>
                   <tr>
                     <td class="px-4 py-3">
                       <div class="flex items-center gap-3">
-                        <span
-                          class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#EAF0EA] text-lg"
-                          role="img"
-                          aria-label="Photo de plante"
-                          >🌿</span
-                        ><span class="font-medium">Monstera Deliciosa</span>
+                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#EAF0EA] text-lg"
+                              role="img" aria-label="Photo de plante">🌿</span>
+                        <span class="font-medium"><?= htmlspecialchars($ligne["nom"]) ?></span>
                       </div>
                     </td>
-                    <td class="px-4 py-3">2</td>
-                    <td class="px-4 py-3">180 MAD</td>
-                    <td class="px-4 py-3 font-medium">360 MAD</td>
+                    <td class="px-4 py-3"><?= $ligne["quantite"] ?></td>
+                    <td class="px-4 py-3"><?= $ligne["prix_unitaire"] ?> MAD</td>
+                    <td class="px-4 py-3 font-medium"><?= $ligne["sous_total"] ?> MAD</td>
                   </tr>
-                  <tr>
-                    <td class="px-4 py-3">
-                      <div class="flex items-center gap-3">
-                        <span
-                          class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#EAF0EA] text-lg"
-                          role="img"
-                          aria-label="Photo de plante"
-                          >🪴</span
-                        ><span class="font-medium">Ficus Elastica</span>
-                      </div>
-                    </td>
-                    <td class="px-4 py-3">1</td>
-                    <td class="px-4 py-3">150 MAD</td>
-                    <td class="px-4 py-3 font-medium">150 MAD</td>
-                  </tr>
-                  <tr>
-                    <td class="px-4 py-3">
-                      <div class="flex items-center gap-3">
-                        <span
-                          class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#EAF0EA] text-lg"
-                          role="img"
-                          aria-label="Photo de plante"
-                          >🌱</span
-                        ><span class="font-medium">Basilic</span>
-                      </div>
-                    </td>
-                    <td class="px-4 py-3">6</td>
-                    <td class="px-4 py-3">25 MAD</td>
-                    <td class="px-4 py-3 font-medium">150 MAD</td>
-                  </tr>
-                  <tr>
-                    <td class="px-4 py-3">
-                      <div class="flex items-center gap-3">
-                        <span
-                          class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#EAF0EA] text-lg"
-                          role="img"
-                          aria-label="Photo de plante"
-                          >🌸</span
-                        ><span class="font-medium">Orchidée Phalaenopsis</span>
-                      </div>
-                    </td>
-                    <td class="px-4 py-3">2</td>
-                    <td class="px-4 py-3">220 MAD</td>
-                    <td class="px-4 py-3 font-medium">440 MAD</td>
-                  </tr>
-                  <tr>
-                    <td class="px-4 py-3">
-                      <div class="flex items-center gap-3">
-                        <span
-                          class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#EAF0EA] text-lg"
-                          role="img"
-                          aria-label="Photo de plante"
-                          >🌵</span
-                        ><span class="font-medium">Aloe Vera</span>
-                      </div>
-                    </td>
-                    <td class="px-4 py-3">1</td>
-                    <td class="px-4 py-3">60 MAD</td>
-                    <td class="px-4 py-3 font-medium">60 MAD</td>
-                  </tr>
+                  <?php endforeach; ?>
                 </tbody>
               </table>
             </div>
@@ -393,7 +342,7 @@
               class="flex justify-between border-t border-stone-200 p-5 text-base font-semibold"
             >
               <span>Total général</span
-              ><span class="text-[#245C45]">1 160 MAD</span>
+              ><span class="text-[#245C45]"><?=$getLignes[0]["sous_total"];?> MAD</span>
             </p>
           </section>
           <section
@@ -403,23 +352,19 @@
             <dl class="mt-4 space-y-3 text-sm">
               <div>
                 <dt class="text-stone-500">Nom</dt>
-                <dd class="font-medium">Yassine El Amrani</dd>
-              </div>
-              <div>
-                <dt class="text-stone-500">Téléphone</dt>
-                <dd class="font-medium">06 61 23 45 67</dd>
+                <dd class="font-medium"><?=$commandes["nom"];?></dd>
               </div>
               <div>
                 <dt class="text-stone-500">E-mail</dt>
-                <dd class="font-medium">y.elamrani@exemple.ma</dd>
+                <dd class="font-medium"><?=$commandes["email"];?></dd>
               </div>
               <div>
                 <dt class="text-stone-500">Adresse de livraison</dt>
-                <dd class="font-medium">12 rue Ibn Sina, Safi</dd>
+                <dd class="font-medium"><?=$commandes["ville"];?></dd>
               </div>
               <div>
                 <dt class="text-stone-500">Date de commande</dt>
-                <dd class="font-medium">18 déc. 2026</dd>
+                <dd class="font-medium"><?=$commandes["date_commande"];?></dd>
               </div>
             </dl>
           </section>
